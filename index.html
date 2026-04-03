@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واحة المعلم الذكي - المنصة الشاملة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #4F6F52; --sage: #8A9A5B; --bg: #f4f7f6; --wood: #5C4033; --wa: #25D366; --gold: #D4AF37; --blue: #3498db; --red: #e74c3c; }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); margin: 0; padding-bottom: 120px; color: var(--wood); }
+        
+        /* الهيدر والشريط العماني */
+        .header-wrapper { background: var(--primary); border-radius: 0 0 30px 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 15px; }
+        .header { color: white; padding: 15px; text-align: center; }
+        .header h1 { margin: 0 0 5px 0; }
+        .oman-ribbon { display: flex; flex-direction: column; width: 100%; }
+        .ribbon-layer { height: 0.5cm; width: 100%; }
+        .ribbon-white { background-color: #FFFFFF; }
+        .ribbon-red { background-color: #E3000F; }
+        .ribbon-green { background-color: #007A3D; }
+
+        .container { padding: 0 15px 15px 15px; max-width: 850px; margin: auto; }
+        .card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 12px; box-sizing: border-box; font-family: 'Tajawal'; font-size: 15px; }
+        button { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 15px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .archive-header { display: flex; align-items: center; gap: 10px; color: var(--primary); border-bottom: 2px solid var(--sage); padding-bottom: 10px; margin-bottom: 15px; }
+        .lesson-item { background: #f9fbf9; padding: 15px; border-radius: 15px; border: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; }
+        .btn-edit { background: var(--blue); width: auto; padding: 8px 15px; font-size: 13px; border-radius: 10px; }
+        .btn-del-lesson { background: var(--red); width: auto; padding: 8px 15px; font-size: 13px; border-radius: 10px; color: white; border: none; cursor: pointer; }
+
+        .goal-box { background: linear-gradient(135deg, #ffffff 0%, #f0f4f0 100%); border-right: 10px solid var(--sage); padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: right; }
+        .goal-title { font-size: 38px; color: var(--primary); font-weight: 900; margin-bottom: 25px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .goal-text { font-size: 30px; line-height: 1.8; color: #222; white-space: pre-wrap; font-weight: 700; }
+        .activity-img { max-width: 100%; max-height: 400px; border-radius: 15px; margin-top: 25px; cursor: zoom-in; border: 3px solid #eee; }
+
+        .q-box { border: 2px solid #eee; padding: 15px; border-radius: 15px; margin-bottom: 15px; background: #fff; }
+        .q-type-badge { background: var(--sage); color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-bottom: 10px; display: inline-block; font-weight: bold; }
+        #quiz-container { display:none; margin-top:15px; padding:20px; border:4px double var(--gold); border-radius:25px; background:#fffdf0; text-align: center; }
+        .opt-btn { background: #fff; border: 2px solid #333; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: 900; color: #000; font-size: 18px; margin-bottom: 8px; width: 100%; transition: 0.2s; font-family: 'Tajawal'; }
+        .opt-btn:hover { background: #f0f0f0; }
+        
+        .msg-templates { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+        .template-chip { background: #ecf0f1; border: 1px solid var(--sage); padding: 10px 15px; border-radius: 20px; font-size: 13px; cursor: pointer; color: var(--wood); font-weight: bold; }
+        .template-chip:hover { background: var(--sage); color: white; }
+        .template-chip.alert { background: #fdeaea; color: #c0392b; border-color: #e74c3c; }
+        .template-chip.alert:hover { background: #e74c3c; color: white; }
+
+        .archive-msg-item { background:#fdfdfd; border:1px solid #eee; padding:12px; border-radius:12px; margin-bottom:10px; position:relative; }
+        .archive-msg-header { font-weight:bold; color:var(--primary); font-size:14px; display:flex; justify-content:space-between; margin-bottom:5px; }
+        .archive-msg-body { font-size:13px; color:#555; white-space:pre-wrap; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 3000; justify-content: center; align-items: center; }
+        .modal-content { max-width: 95%; max-height: 90vh; width: 850px; overflow-y: auto; position: relative; padding: 20px; }
+        .close-btn { position: absolute; top: -10px; left: 10px; color: white; font-size: 45px; cursor: pointer; z-index: 4000; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        
+        .nav-bar { position: fixed; bottom: 25px; width: 100%; background: white; display: flex; padding: 10px 0; box-shadow: 0 -3px 15px rgba(0,0,0,0.1); z-index: 1000; border-radius: 20px 20px 0 0; }
+        .nav-item { flex: 1; text-align: center; font-size: 12px; color: #aaa; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); transform: scale(1.1); }
+        
+        .footer-credit { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--primary); color: rgba(255,255,255,0.8); text-align: center; padding: 5px 0; font-size: 12px; z-index: 1001; font-weight: bold; }
+        .saved-badge { color: var(--wa); font-size: 12px; font-weight: bold; margin-right: 5px; }
+        .page { display: none; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        #loading-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.9); z-index:9999; flex-direction:column; justify-content:center; align-items:center; font-size:24px; font-weight:bold; color:var(--primary); }
+
+        #custom-alert-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 5000; justify-content: center; align-items: center; }
+        .c-alert-box { background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .c-alert-icon { font-size: 70px; margin-bottom: 10px; }
+        .c-alert-title { font-size: 26px; font-weight: 900; margin: 0 0 10px 0; }
+        .c-alert-text { font-size: 18px; color: #555; margin-bottom: 20px; font-weight: bold; }
+        .c-alert-btn { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; }
+        .c-alert-success .c-alert-title { color: #2ecc71; }
+        .c-alert-error .c-alert-title { color: #e74c3c; }
+        .c-alert-warning .c-alert-title { color: #f39c12; }
+
+        .students-container { max-height: 400px; overflow-y: auto; border: 1px solid #eee; border-radius: 10px; margin-top: 10px; }
+
+        /* المؤقت العائم القابل للسحب */
+        #floating-timer { 
+            position: fixed; top: 120px; left: 20px; 
+            background: rgba(255,255,255,0.95); border: 3px solid var(--sage); 
+            padding: 12px 18px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            z-index: 9999; display: flex; align-items: center; gap: 12px; direction: ltr; 
+        }
+        #drag-handle { cursor: grab; font-size: 24px; padding: 0 5px; color: var(--wood); user-select: none; }
+        #drag-handle:active { cursor: grabbing; }
+        .c-timer-display { font-size: 34px; font-weight: 900; color: var(--wood); min-width: 90px; text-align: center; font-family: monospace; }
+        .c-timer-btn { background: var(--sage); color: white; border: none; border-radius: 10px; padding: 8px 12px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<!-- مؤقت الحصة العائم القابل للسحب -->
+<div id="floating-timer">
+    <div id="drag-handle" title="اسحب المؤقت">✥</div>
+    <button class="c-timer-btn" style="background:var(--red); padding:10px 15px;" onclick="stopClassTimer()">⏹</button>
+    <div style="display:flex; flex-direction:column; gap:5px;">
+        <button class="c-timer-btn" onclick="startClassTimer(45)">45 دقيقة</button>
+        <button class="c-timer-btn" style="background:var(--blue);" onclick="let m=prompt('أدخل مدة الحصة بالدقائق:','40'); if(m) startClassTimer(m);">تخصيص</button>
+    </div>
+    <div class="c-timer-display" id="c-timer-display">00:00</div>
+</div>
+
+<!-- النافذة التفاعلية -->
+<div id="custom-alert-overlay">
+    <div id="custom-alert-box" class="c-alert-box">
+        <div id="c-alert-icon" class="c-alert-icon"></div>
+        <h2 id="c-alert-title" class="c-alert-title"></h2>
+        <p id="c-alert-text" class="c-alert-text"></p>
+        <button class="c-alert-btn" onclick="closeCustomAlert()">موافق</button>
+    </div>
+</div>
+
+<!-- نافذة اللصق الذكي -->
+<div id="smartPasteModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+        <span class="close-btn" onclick="closeSmartPaste()">&times;</span>
+        <h2 style="color:var(--primary); margin-top:0;">📝 الاستيراد الذكي للأسئلة (لصق)</h2>
+        <p style="font-size: 14px; line-height: 1.6; color:#555;">
+            انسخ الأسئلة من ملف Word أو PDF والصقها هنا.<br>
+            <b>القواعد:</b><br>
+            1. كل سؤال يجب أن يكون في سطر.<br>
+            2. ضع الخيارات أسفل السؤال في أسطر منفصلة.<br>
+            3. ضع <b>نجمة (*)</b> قبل الإجابة الصحيحة.<br>
+            4. اترك <b>سطراً فارغاً</b> بين كل سؤال والذي يليه.
+        </p>
+        <textarea id="smartPasteInput" rows="10" placeholder="مثال:&#10;ما هي عاصمة عمان؟&#10;صلالة&#10;*مسقط&#10;نزوى&#10;&#10;كم عدد محافظات عمان؟&#10;9&#10;*11&#10;10"></textarea>
+        <button onclick="processSmartPaste()" style="margin-top: 15px; background: var(--wa);">استيراد الأسئلة ✅</button>
+    </div>
+</div>
+
+<div id="loading-overlay">
+    <div>⏳ جاري معالجة البيانات...</div>
+    <div style="font-size:14px; margin-top:10px; color:#555;">(يتم الآن المعالجة لضمان أفضل أداء)</div>
+</div>
+
+<div class="header-wrapper">
+    <div class="header">
+        <h1>واحة المعلم الذكي</h1>
+        <div id="sub-title">إدارة الدروس والطلاب</div>
+    </div>
+    <div class="oman-ribbon">
+        <div class="ribbon-layer ribbon-white"></div>
+        <div class="ribbon-layer ribbon-red"></div>
+        <div class="ribbon-layer ribbon-green"></div>
+    </div>
+</div>
+
+<div class="container">
+    
+    <!-- قسم الأرشيف -->
+    <div id="page-archive" class="page active">
+        <div class="card" style="border: 2px solid var(--gold); background: #fffdf0;">
+            <div class="archive-header"><h3 style="color:#000;">⚙️ بيانات المعلم (للمراسلات)</h3></div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <input type="text" id="teacher-name" placeholder="اسم المعلم الثلاثي/القبيلة">
+                <select id="teacher-subject">
+                    <option value="">اختر المادة الدراسية...</option>
+                    <option value="التربية الإسلامية">التربية الإسلامية</option>
+                    <option value="اللغة العربية">اللغة العربية</option>
+                    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                    <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
+                    <option value="الرياضيات">الرياضيات</option>
+                    <option value="الفيزياء">الفيزياء</option>
+                    <option value="الكيمياء">الكيمياء</option>
+                    <option value="الأحياء">الأحياء</option>
+                    <option value="الفنون التشكيلية">الفنون التشكيلية</option>
+                    <option value="المهارات الموسيقية">المهارات الموسيقية</option>
+                    <option value="الرياضة المدرسية">الرياضة المدرسية</option>
+                </select>
+            </div>
+            <button onclick="saveTeacherInfo()" style="background:var(--gold); color:#000;">حفظ بيانات المعلم 💾</button>
+        </div>
+
+        <div class="card" style="background:#f2f9f9; border:2px dashed var(--sage);">
+            <div class="archive-header"><h3>💾 النسخ الاحتياطي ومضاعفة الذاكرة</h3></div>
+            <p style="font-size:13px; color:#555; margin-top:0;">تستخدم المنصة محرك ضغط ذكي للصور لتوفير المساحة. احفظ بياناتك أو استعدها من هنا.</p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <button onclick="exportBackup()" style="background:var(--primary);">تصدير نسخة احتياطية 📥</button>
+                <button onclick="document.getElementById('import-file').click()" style="background:var(--wood);">استعادة البيانات 📤</button>
+                <input type="file" id="import-file" style="display:none;" accept=".json" onchange="importBackup(event)">
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="archive-header"><h3>📋 أرشيف الدروس (تعديل وحذف)</h3></div>
+            <div id="lesson-list">جاري التحميل...</div>
+        </div>
+
+        <div class="card">
+            <div class="archive-header"><h3>👥 إدارة الطلاب</h3></div>
+            <input type="hidden" id="edit-std-idx">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <input type="text" id="std-name" placeholder="اسم الطالب">
+                <input type="text" id="std-phone" placeholder="رقم الهاتف">
+            </div>
+            <input type="text" id="std-class" placeholder="الصف (مثال: 10/1)">
+            <button onclick="saveStudent()" style="background:var(--blue);">+ حفظ / تعديل طالب</button>
+            <hr>
+            <textarea id="bulk-input" rows="2" placeholder="استيراد جماعي: الاسم [مسافة] الرقم..."></textarea>
+            <button onclick="importStudents()" style="background:var(--sage); margin-top:5px;">استيراد القائمة 📥</button>
+            <hr>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 5px; margin-top: 15px;">
+                <label style="font-weight:bold; color:var(--primary); font-size:18px;">قائمة الطلبة:</label>
+                <select id="archive-class-filter" onchange="renderStudentsTable()" style="width:auto; min-width:180px; padding:8px; margin:0; background:#f0f4f0; border-color:var(--sage); font-weight:bold;">
+                    <option value="">جميع الفصول (فرز)</option>
+                </select>
+            </div>
+            
+            <div class="students-container">
+                <table style="width:100%; border-collapse:collapse;" id="std-table">
+                    <tbody id="std-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم التحضير -->
+    <div id="page-prep" class="page">
+        <div class="card">
+            <h3 id="prep-title" style="color:var(--primary); border-bottom:2px solid var(--sage); padding-bottom:10px;">🖋️ تحضير درس احترافي</h3>
+            <input type="hidden" id="edit-lesson-id">
+            
+            <label>عنوان الدرس:</label>
+            <input type="text" id="L-title" placeholder="اكتب العنوان هنا...">
+            
+            <hr>
+            <label>💡 التمهيد (رابط / كتابة):</label>
+            <textarea id="L-intro-t" rows="2" placeholder="اكتب التمهيد أو ضع رابطاً إلكترونياً هنا..."></textarea>
+            <label style="font-size: 13px; color: #666;">إرفاق ملف للتمهيد (فيديو، أوفيس، PDF، صورة): <span id="status-introF" class="saved-badge"></span></label>
+            <input type="file" id="L-intro-f" accept="video/*,image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
+            <hr>
+
+            <label>🎯 الأهداف التعليمية:</label>
+            <textarea id="L-goals" rows="3" placeholder="ستظهر بخط ضخم ومنظم للطلبة..."></textarea>
+            
+            <label>📽️ ملف العرض الأساسي للدرس: <span id="status-mD" class="saved-badge"></span></label>
+            <input type="file" id="L-media" accept="video/*,.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,image/*">
+            
+            <hr>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                <div>
+                    <label>👤 نشاط فردي (نص + صورة): <span id="status-indvI" class="saved-badge"></span></label>
+                    <textarea id="L-indv-t" rows="2"></textarea>
+                    <input type="file" id="L-indv-i" accept="image/*">
+                </div>
+                <div>
+                    <label>👥 نشاط جماعي (نص + صورة): <span id="status-grpI" class="saved-badge"></span></label>
+                    <textarea id="L-grp-t" rows="2"></textarea>
+                    <input type="file" id="L-grp-i" accept="image/*">
+                </div>
+            </div>
+
+            <hr>
+            <label>📝 الاختبارات النهائية والتقييم (رابط / كتابة):</label>
+            <textarea id="L-exam-t" rows="2" placeholder="اكتب ملاحظات الاختبار، أو ضع رابطاً لنموذج جوجل..."></textarea>
+            <label style="font-size: 13px; color: #666;">إرفاق ملف للاختبار (أوفيس، PDF، صورة): <span id="status-examF" class="saved-badge"></span></label>
+            <input type="file" id="L-exam-f" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
+            <hr>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="margin: 0;">❓ بنك الأسئلة التفاعلية:</h4>
+                <button onclick="openSmartPaste()" style="width: auto; padding: 6px 12px; font-size: 13px; background: var(--blue);">+ لصق ذكي للأسئلة 📋</button>
+            </div>
+            
+            <div id="q-list"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
+                <button onclick="addQUI('mcq')" style="background:var(--sage);">+ إضافة سؤال يدوياً</button>
+                <button onclick="addQUI('open')" style="background:var(--wood);">+ سؤال تقييم شفهي</button>
+            </div>
+
+            <button onclick="saveLesson()" style="background:var(--primary); font-size:18px;">حفظ الدرس (مع ضغط الوسائط) 💾</button>
+            <button onclick="cancelEdit()" id="btn-cancel-edit" style="display:none; background:#999; margin-top:5px;">إلغاء التعديل</button>
+        </div>
+    </div>
+
+    <!-- قسم العرض -->
+    <div id="page-view" class="page">
+        <div class="card" style="background:var(--sage); display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;">
+            <select id="sel-lesson" onchange="loadLesson(this.value)" style="font-weight:bold; width: 45%; margin:0; padding:15px; border-radius:15px;"></select>
+            <select id="sel-class" style="font-weight:bold; width: 45%; margin:0; padding:15px; border-radius:15px;" onchange="updatePool()"></select>
+        </div>
+
+        <div class="card" style="text-align:center; border: 3px solid var(--gold);">
+            <div id="display-chosen-name" style="font-size:30px; font-weight:900; color:var(--primary); margin-bottom:10px;">بانتظار المتحدي...</div>
+            <button onclick="spinAndChallenge()" style="background:var(--gold); color:#000; box-shadow:0 4px 0 #b8962d;">🎯 سحب طالب وبدء التحدي</button>
+            
+            <div id="quiz-container">
+                <div id="quiz-timer" style="font-size:35px; color:var(--red); font-weight:900;">15</div>
+                <div id="quiz-q-img-box"></div>
+                <h3 id="quiz-q-text" style="font-size:24px; color:#222;"></h3>
+                <div id="quiz-options" style="display:grid; gap:10px; margin-top:15px;"></div>
+                <div id="eval-box" style="display:none; gap:10px; justify-content:center; margin-top:20px;">
+                    <button onclick="evalAnswer(true)" style="background:#2ecc71; padding:15px; font-size:18px; border:none; border-radius:15px; font-weight:bold; color:white; cursor:pointer; flex:1;">الإجابة صحيحة ✅</button>
+                    <button onclick="evalAnswer(false)" style="background:var(--red); padding:15px; font-size:18px; border:none; border-radius:15px; font-weight:bold; color:white; cursor:pointer; flex:1;">الإجابة خاطئة ❌</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:15px;">
+            <div style="background:white; border:2px solid var(--sage); padding:15px; text-align:center; border-radius:20px 0; cursor:pointer; font-weight:bold; color:var(--primary);" onclick="showModal('intro')">💡 التمهيد</div>
+            <div style="background:white; border:2px solid var(--sage); padding:15px; text-align:center; border-radius:20px 0; cursor:pointer; font-weight:bold; color:var(--primary);" onclick="showModal('goals')">🎯 الأهداف</div>
+            <div style="background:white; border:2px solid var(--sage); padding:15px; text-align:center; border-radius:20px 0; cursor:pointer; font-weight:bold; color:var(--primary);" onclick="showModal('media')">📽️ العرض</div>
+            <div style="background:white; border:2px solid var(--sage); padding:15px; text-align:center; border-radius:20px 0; cursor:pointer; font-weight:bold; color:var(--primary);" onclick="showModal('indv')">👤 فردي</div>
+            <div style="background:white; border:2px solid var(--sage); padding:15px; text-align:center; border-radius:20px 0; cursor:pointer; font-weight:bold; color:var(--primary);" onclick="showModal('grp')">👥 جماعي</div>
+            <div style="background:white; border:2px solid var(--sage); padding:15px; text-align:center; border-radius:20px 0; cursor:pointer; font-weight:bold; color:var(--primary);" onclick="showModal('exam')">📝 الاختبارات</div>
+        </div>
+    </div>
+
+    <!-- قسم المراسلة -->
+    <div id="page-msg" class="page">
+        <div class="card">
+            <h3>💬 المراسلة الذكية لأولياء الأمور</h3>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:8px;">
+                <select id="msg-class-sel" onchange="filterMsgStudents()"><option value="">جميع الفصول</option></select>
+                <select id="msg-std-sel" onchange="syncMsg(this)"><option value="">اختر طالب...</option></select>
+            </div>
+            <input type="text" id="msg-phone" placeholder="رقم الهاتف للواتساب" style="background:#f0f4f0; font-weight:bold;">
+            
+            <label style="color:var(--sage); font-weight:bold; margin-top:10px; display:block;">رسائل إيجابية وتحفيزية:</label>
+            <div class="msg-templates">
+                <div class="template-chip" onclick="useMsg(0)">شكر مشاركة 🌟</div>
+                <div class="template-chip" onclick="useMsg(1)">إنجاز مهام ✅</div>
+                <div class="template-chip" onclick="useMsg(2)">مشاركة فاعلة 🔥</div>
+                <div class="template-chip" onclick="useMsg(3)">إجابة متميزة 💡</div>
+                <div class="template-chip" onclick="useMsg(4)">تحسن ملحوظ 📈</div>
+                <div class="template-chip" onclick="useMsg(5)">سلوك إيجابي 🌿</div>
+                <div class="template-chip" onclick="useMsg(6)">تحفيز عام 👏</div>
+            </div>
+
+            <label style="color:var(--red); font-weight:bold; display:block;">ملاحظات سلوكية وتنبيهات:</label>
+            <div class="msg-templates">
+                <div class="template-chip alert" onclick="useMsg(7)">تأخر عن الحصة ⏰</div>
+                <div class="template-chip alert" onclick="useMsg(8)">نوم بالحصة 😴</div>
+                <div class="template-chip alert" onclick="useMsg(9)">بدون أدوات 🎒</div>
+                <div class="template-chip alert" onclick="useMsg(10)">عدم انتباه 📵</div>
+                <div class="template-chip alert" onclick="useMsg(11)">تأخر بالمهام ⏳</div>
+            </div>
+
+            <textarea id="msg-body" rows="6" placeholder="محتوى الرسالة..."></textarea>
+            <button onclick="sendWA()" style="background:var(--wa); font-size:18px;">إرسال وحفظ في الأرشيف 💬</button>
+        </div>
+
+        <div class="card">
+            <h3 style="color:var(--wood);">🗂️ أرشيف المراسلات الصادرة</h3>
+            <div style="display:flex; gap:10px; margin-bottom: 10px;">
+                <input type="text" id="msg-search" placeholder="🔍 ابحث باسم الطالب..." oninput="renderMsgArchive()" style="flex:2;">
+                <select id="msg-type-filter" onchange="renderMsgArchive()" style="flex:1; padding: 12px; border-radius: 12px; border: 1px solid #ddd; font-family: 'Tajawal'; font-weight:bold;">
+                    <option value="all">جميع الرسائل</option>
+                    <option value="positive">إيجابية 🌟</option>
+                    <option value="alert">سلوكية ⚠️</option>
+                </select>
+            </div>
+            <div id="msg-archive-list" style="margin-top:15px;"></div>
+        </div>
+    </div>
+</div>
+
+<div id="mainModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<div class="nav-bar">
+    <div class="nav-item active" onclick="nav('page-archive',this)">⚙️<br>الأرشيف</div>
+    <div class="nav-item" onclick="nav('page-prep',this)">🖋️<br>التحضير</div>
+    <div class="nav-item" onclick="nav('page-view',this)">🍃<br>العرض</div>
+    <div class="nav-item" onclick="nav('page-msg',this)">💬<br>مراسلة</div>
+</div>
+<div class="footer-credit">تصميم / حسن البريكي- 95367258</div>
+
+<script>
+    let db;
+    const req = indexedDB.open("HasanSmartDB_v29", 1);
+    req.onupgradeneeded = e => { e.target.result.createObjectStore("lessons", {keyPath:"id"}); };
+    req.onsuccess = e => { db = e.target.result; loadAppConfig(); refreshAll(); };
+
+    let students = JSON.parse(localStorage.getItem('h_stds_v27')) || [];
+    let sentMsgs = JSON.parse(localStorage.getItem('h_msgs_v27')) || [];
+    let currentL = null; let timerInt; let selectedName = "";
+
+    // المتغيرات الذكية لمنع التكرار
+    let chosenStudents = [];
+    let askedQuestions = [];
+    let classTimerInt; let classTimeRemaining = 0;
+
+    const msgBank = [
+        "ولي أمر الطالب (اسم الطالب)، نشكر ولدكم على مشاركته المتميزة في درس اليوم، بارك الله في جهوده.",
+        "ولي أمر الطالب (اسم الطالب)، نود إحاطتكم علماً بإنجاز ابنكم للمهام المطلوبة منه اليوم في الفصل بكل دقة وإتقان.",
+        "ولي أمر الطالب (اسم الطالب)، نشكر ابنكم على المشاركة الفاعلة في الأنشطة الصفية اليوم، كان رائعاً.",
+        "ولي أمر الطالب (اسم الطالب)، قدم ابنكم إجابة متميزة اليوم تدل على فهمه العميق للدرس، شكراً لمتابعتكم.",
+        "ولي أمر الطالب (اسم الطالب)، لاحظنا اليوم تحسناً كبيراً في مستوى ابنكم وتفاعله، وإلى الأمام دائماً.",
+        "ولي أمر الطالب (اسم الطالب)، نشكر ابنكم على سلوكه الإيجابي وانضباطه العالي خلال حصة اليوم.",
+        "ولي أمر الطالب (اسم الطالب)، ابنكم أظهر تميزاً اليوم في التفاعل مع الأسئلة، فخورون بمستواه.",
+        "ولي أمر الطالب (اسم الطالب)، نود إشعاركم بتأخر ابنكم عن حضور الحصة اليوم، نرجو متابعة ذلك معه لضمان عدم تكراره.",
+        "ولي أمر الطالب (اسم الطالب)، لوحظ نوم ابنكم خلال الحصة اليوم، نرجو التأكد من أخذه قسطاً كافياً من الراحة في المنزل.",
+        "ولي أمر الطالب (اسم الطالب)، نود إشعاركم بعدم إحضار ابنكم للأدوات المدرسية اللازمة اليوم، نرجو المتابعة حرصاً على مصلحته.",
+        "ولي أمر الطالب (اسم الطالب)، لوحظ عدم انتباه ابنكم وتشتته خلال الشرح اليوم، نرجو توجيهه لأهمية التركيز داخل الفصل.",
+        "ولي أمر الطالب (اسم الطالب)، نود إشعاركم بتأخر ابنكم في تسليم الأعمال والمهام المطلوبة منه، نرجو متابعته وحثه على إنجازها في وقتها المحدد."
+    ];
+
+    // --- نظام المؤثرات الصوتية (المحدث للخطأ) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        
+        if (type === 'success') {
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523.25, now); 
+            oscillator.frequency.setValueAtTime(659.25, now + 0.1); 
+            gainNode.gain.setValueAtTime(0, now);
+            gainNode.gain.linearRampToValueAtTime(1, now + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+            oscillator.start(now); oscillator.stop(now + 0.3);
+        } else if (type === 'error') {
+            // نغمة التنبيه الخاطئ المحدثة (نزول تدريجي في الصوت يعطي طابعاً مألوفاً للخطأ وأقل إزعاجاً)
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(300, now);
+            oscillator.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+            gainNode.gain.setValueAtTime(0, now);
+            gainNode.gain.linearRampToValueAtTime(1, now + 0.05);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            oscillator.start(now); oscillator.stop(now + 0.3);
+        } else if (type === 'timeout') { 
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, now);
+            gainNode.gain.setValueAtTime(1, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + 2);
+            oscillator.start(now); oscillator.stop(now + 2);
+        }
+    }
+
+    // --- السحب والإفلات للمؤقت العائم ---
+    function makeDraggable(elmnt) {
+        var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+        var dragHandle = document.getElementById("drag-handle");
+        dragHandle.onmousedown = dragMouseDown; dragHandle.ontouchstart = dragMouseDown;
+
+        function dragMouseDown(e) {
+            e = e || window.event;
+            if(e.type !== 'touchstart') e.preventDefault();
+            if(e.type === 'touchstart') { pos3 = e.touches[0].clientX; pos4 = e.touches[0].clientY; } 
+            else { pos3 = e.clientX; pos4 = e.clientY; }
+            document.onmouseup = closeDragElement; document.onmousemove = elementDrag;
+            document.ontouchend = closeDragElement; document.ontouchmove = elementDrag;
+        }
+        function elementDrag(e) {
+            e = e || window.event; let clientX, clientY;
+            if(e.type === 'touchmove') { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; } 
+            else { clientX = e.clientX; clientY = e.clientY; }
+            pos1 = pos3 - clientX; pos2 = pos4 - clientY; pos3 = clientX; pos4 = clientY;
+            elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+            elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+            elmnt.style.bottom = "auto"; elmnt.style.right = "auto";
+        }
+        function closeDragElement() { document.onmouseup = null; document.onmousemove = null; document.ontouchend = null; document.ontouchmove = null; }
+    }
+    window.onload = function() { makeDraggable(document.getElementById("floating-timer")); };
+
+    // --- النافذة الانبثاقية ---
+    function showCustomAlert(type, title, text) {
+        const box = document.getElementById('custom-alert-box');
+        const icon = document.getElementById('c-alert-icon');
+        box.className = 'c-alert-box c-alert-' + type;
+        if(type === 'success') { icon.innerText = '🎉'; } else if(type === 'error') { icon.innerText = '❌'; } else { icon.innerText = '⏰'; }
+        document.getElementById('c-alert-title').innerText = title; document.getElementById('c-alert-text').innerText = text;
+        document.getElementById('custom-alert-overlay').style.display = 'flex';
+    }
+    function closeCustomAlert() { document.getElementById('custom-alert-overlay').style.display = 'none'; }
+
+    // --- ضغط الصور ---
+    const compressImage = async (file) => {
+        if (!file || !file.type.startsWith('image/')) return file;
+        return new Promise((resolve) => {
+            const reader = new FileReader(); reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image(); img.src = event.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                    const maxWidth = 1000; const scaleSize = img.width > maxWidth ? maxWidth / img.width : 1;
+                    canvas.width = img.width * scaleSize; canvas.height = img.height * scaleSize;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob((blob) => { resolve(new File([blob], file.name, { type: 'image/jpeg' })); }, 'image/jpeg', 0.6);
+                };
+            };
+        });
+    };
+
+    // --- الاستيراد الذكي ---
+    function openSmartPaste() { document.getElementById('smartPasteModal').style.display = 'flex'; }
+    function closeSmartPaste() { document.getElementById('smartPasteModal').style.display = 'none'; }
+    function processSmartPaste() {
+        const text = document.getElementById('smartPasteInput').value;
+        if(!text.trim()) return showCustomAlert('warning', 'تنبيه', 'الرجاء لصق الأسئلة أولاً.');
+        const blocks = text.split(/\n\s*\n/); let count = 0;
+        blocks.forEach(block => {
+            const lines = block.split('\n').map(l => l.trim()).filter(l => l);
+            if(lines.length >= 2) {
+                const q = lines[0]; let a = ''; let opts = [];
+                for(let i=1; i<lines.length; i++) {
+                    if(lines[i].startsWith('*')) { a = lines[i].substring(1).trim(); } else { opts.push(lines[i]); }
+                }
+                if(!a && opts.length > 0) { a = opts[0]; opts.shift(); }
+                while(opts.length < 3) opts.push('');
+                addQUI('mcq', {q, a, opts: opts.slice(0,3), img: null}); count++;
+            }
+        });
+        showCustomAlert('success', 'اكتمل الاستيراد', `تم إضافة ${count} سؤال بنجاح! ✅`);
+        document.getElementById('smartPasteInput').value = ''; closeSmartPaste();
+    }
+
+    // --- مؤقت الحصة ---
+    function startClassTimer(mins) {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        if(!mins || isNaN(mins)) return; clearInterval(classTimerInt); classTimeRemaining = parseInt(mins) * 60; updateCTimerDisplay();
+        classTimerInt = setInterval(() => {
+            classTimeRemaining--; updateCTimerDisplay();
+            if(classTimeRemaining === 300) { playSound('error'); showCustomAlert('warning', 'تنبيه ⏰', 'تبقى 5 دقائق فقط على نهاية الحصة!'); }
+            if(classTimeRemaining <= 0) { clearInterval(classTimerInt); playSound('timeout'); showCustomAlert('error', 'انتهى الوقت ⏳', 'لقد انتهى وقت الحصة المخصص.'); }
+        }, 1000);
+    }
+    function stopClassTimer() { clearInterval(classTimerInt); document.getElementById('c-timer-display').innerText = "00:00"; }
+    function updateCTimerDisplay() { let m = Math.floor(classTimeRemaining / 60); let s = classTimeRemaining % 60; document.getElementById('c-timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }
+
+    function nav(id, el) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); el.classList.add('active'); }
+
+    // --- إعدادات والطلاب ---
+    function saveTeacherInfo() {
+        const tName = document.getElementById('teacher-name').value; const tSubj = document.getElementById('teacher-subject').value;
+        if(!tName || !tSubj) return showCustomAlert('warning', 'تنبيه', "يرجى كتابة الاسم واختيار المادة");
+        localStorage.setItem('h_teacher_name', tName); localStorage.setItem('h_teacher_subject', tSubj); loadAppConfig();
+        showCustomAlert('success', 'نجاح', "تم حفظ بيانات المعلم بنجاح ✅");
+    }
+    function loadAppConfig() {
+        const tName = localStorage.getItem('h_teacher_name') || ""; const tSubj = localStorage.getItem('h_teacher_subject') || "";
+        document.getElementById('teacher-name').value = tName; document.getElementById('teacher-subject').value = tSubj;
+        if(tName) document.getElementById('sub-title').innerText = `إدارة الدروس | أ. ${tName}`;
+    }
+    function getTeacherSignature() {
+        const tName = localStorage.getItem('h_teacher_name') || "المعلم"; const tSubj = localStorage.getItem('h_teacher_subject') || "المادة";
+        return `\n\nمعلم ${tSubj} - ${tName}.`;
+    }
+
+    function saveStudent() {
+        const name = document.getElementById('std-name').value; const phone = document.getElementById('std-phone').value; const cls = document.getElementById('std-class').value; const idx = document.getElementById('edit-std-idx').value;
+        if(!name || !phone) return showCustomAlert('warning', 'تنبيه', "أكمل بيانات الطالب");
+        if(idx === "") students.push({name, phone, cls}); else students[idx] = {name, phone, cls};
+        localStorage.setItem('h_stds_v27', JSON.stringify(students)); document.getElementById('edit-std-idx').value = ""; document.getElementById('std-name').value = ""; document.getElementById('std-phone').value = ""; refreshAll();
+    }
+    function editStd(i) { document.getElementById('std-name').value = students[i].name; document.getElementById('std-phone').value = students[i].phone; document.getElementById('std-class').value = students[i].cls; document.getElementById('edit-std-idx').value = i; }
+    function delStd(i) { if(confirm("حذف الطالب؟")) { students.splice(i,1); localStorage.setItem('h_stds_v27', JSON.stringify(students)); refreshAll(); } }
+    function importStudents() {
+        const raw = document.getElementById('bulk-input').value; const cls = document.getElementById('std-class').value;
+        raw.split('\n').forEach(line => { const p = line.split(/\t| {2,}/); if(p.length >= 2) students.push({name:p[0].trim(), phone:p[1].trim(), cls: cls || "عام"}); });
+        localStorage.setItem('h_stds_v27', JSON.stringify(students)); document.getElementById('bulk-input').value = ""; refreshAll();
+    }
+
+    // --- التحضير ---
+    function addQUI(type, data = {q:'', a:'', opts:['','',''], img:null}) {
+        const div = document.createElement('div'); div.className = 'q-box'; div.oldImg = data.img;
+        div.innerHTML = `<div style="display:flex; justify-content:space-between;"><span class="q-type-badge">${type === 'mcq' ? 'اختيار من متعدد' : 'سؤال'}</span><button onclick="this.parentElement.parentElement.remove()" style="background:var(--red); padding:4px 8px; font-size:12px; width:auto; border-radius:8px; color:white; border:none; cursor:pointer;">حذف 🗑️</button></div><input type="hidden" class="q-type-val" value="${type}"><input type="text" class="q-txt" placeholder="اكتب السؤال هنا..." value="${data.q}"><label style="font-size:12px; color:var(--primary);">صورة توضيحية للسؤال (اختياري): <span class="saved-badge">${data.img ? '✅ (مرفق)' : ''}</span></label><input type="file" class="q-img" accept="image/*"><div style="display:${type === 'mcq' ? 'block' : 'none'}"><input type="text" class="q-ans" placeholder="الإجابة الصحيحة 🟢" value="${data.a}"><input type="text" class="q-opt" placeholder="خيار خاطئ 🔴" value="${data.opts[0]||''}"><input type="text" class="q-opt" placeholder="خيار خاطئ 🔴" value="${data.opts[1]||''}"><input type="text" class="q-opt" placeholder="خيار خاطئ 🔴" value="${data.opts[2]||''}"></div>`;
+        document.getElementById('q-list').appendChild(div);
+    }
+
+    async function saveLesson() {
+        const title = document.getElementById('L-title').value; if(!title) return showCustomAlert('warning', 'تنبيه', "عنوان الدرس مطلوب!");
+        document.getElementById('loading-overlay').style.display = 'flex'; 
+        
+        const id = document.getElementById('edit-lesson-id').value;
+        let oldD = id ? await new Promise(r => { db.transaction("lessons").objectStore("lessons").get(parseInt(id)).onsuccess = e => r(e.target.result); }) : {};
+        
+        const getCompFile = async (idName, oldFile) => { const f = document.getElementById(idName).files[0]; return f ? await compressImage(f) : oldFile || null; };
+        
+        const qs = [];
+        const qBoxes = document.querySelectorAll('.q-box');
+        for(let el of Array.from(qBoxes)) {
+            const f = el.querySelector('.q-img').files[0];
+            const finalImg = f ? await compressImage(f) : el.oldImg || null;
+            qs.push({ type: el.querySelector('.q-type-val').value, q: el.querySelector('.q-txt').value, a: el.querySelector('.q-ans')?.value || "", opts: Array.from(el.querySelectorAll('.q-opt')).map(o => o.value), img: finalImg });
+        }
+
+        const lesson = { id: id ? parseInt(id) : Date.now(), title, qs, goals: document.getElementById('L-goals').value, indvT: document.getElementById('L-indv-t').value, grpT: document.getElementById('L-grp-t').value, introT: document.getElementById('L-intro-t').value, examT: document.getElementById('L-exam-t').value,
+            mD: await getCompFile('L-media', oldD.mD), indvI: await getCompFile('L-indv-i', oldD.indvI), grpI: await getCompFile('L-grp-i', oldD.grpI), introF: await getCompFile('L-intro-f', oldD.introF), examF: await getCompFile('L-exam-f', oldD.examF)
+        };
+
+        const tx = db.transaction("lessons", "readwrite"); tx.objectStore("lessons").put(lesson);
+        tx.oncomplete = () => { document.getElementById('loading-overlay').style.display = 'none'; showCustomAlert('success', 'نجاح', "تم الحفظ بفضل محرك ضغط الوسائط الذكي ✅"); setTimeout(()=>location.reload(), 1500); };
+    }
+
+    async function editLesson(id) {
+        const l = await new Promise(r => { db.transaction("lessons").objectStore("lessons").get(id).onsuccess = e => r(e.target.result); });
+        document.getElementById('edit-lesson-id').value = l.id; document.getElementById('L-title').value = l.title; document.getElementById('L-goals').value = l.goals || ""; document.getElementById('L-indv-t').value = l.indvT || ""; document.getElementById('L-grp-t').value = l.grpT || ""; document.getElementById('L-intro-t').value = l.introT || ""; document.getElementById('L-exam-t').value = l.examT || "";
+        document.getElementById('status-introF').innerText = l.introF ? '✅ (محفوظ)' : ''; document.getElementById('status-mD').innerText = l.mD ? '✅ (محفوظ)' : ''; document.getElementById('status-indvI').innerText = l.indvI ? '✅ (محفوظ)' : ''; document.getElementById('status-grpI').innerText = l.grpI ? '✅ (محفوظ)' : ''; document.getElementById('status-examF').innerText = l.examF ? '✅ (محفوظ)' : '';
+        document.getElementById('q-list').innerHTML = ""; if(l.qs) l.qs.forEach(q => addQUI(q.type, q));
+        document.getElementById('btn-cancel-edit').style.display = "block"; nav('page-prep', document.querySelectorAll('.nav-item')[1]);
+    }
+    function deleteLesson(id) { if(confirm("هل أنت متأكد من حذف هذا الدرس نهائياً؟")) { const tx = db.transaction("lessons", "readwrite"); tx.objectStore("lessons").delete(id); tx.oncomplete = () => { refreshAll(); if(currentL && currentL.id === id) { currentL = null; document.getElementById('quiz-container').style.display = "none"; document.getElementById('sel-lesson').value = ""; } }; } }
+    function cancelEdit() { location.reload(); }
+    function updatePool() { chosenStudents = []; document.getElementById('quiz-container').style.display = "none"; }
+
+    // --- العرض والتحدي ---
+    function spinAndChallenge() {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const cls = document.getElementById('sel-class').value; const pool = students.filter(s => s.cls === cls);
+        if(!pool.length) return showCustomAlert('warning', 'تنبيه', "الرجاء اختيار الصف أو إضافة طلاب أولاً");
+        
+        let availableStudents = pool.filter(s => !chosenStudents.includes(s.phone));
+        if(!availableStudents.length) { showCustomAlert('success', 'اكتملت الدورة 🔄', 'تم اختيار جميع طلاب الصف. سيتم إعادة الدورة من جديد.'); chosenStudents = []; availableStudents = pool; }
+
+        const chosen = availableStudents[Math.floor(Math.random()*availableStudents.length)]; chosenStudents.push(chosen.phone); selectedName = chosen.name;
+        document.getElementById('display-chosen-name').innerText = "المتحدي: " + chosen.name;
+        document.getElementById('msg-class-sel').value = cls; filterMsgStudents(); document.getElementById('msg-std-sel').value = chosen.phone; syncMsg(document.getElementById('msg-std-sel'));
+        
+        if(currentL?.qs?.length) {
+            let availableQs = currentL.qs.filter((q, idx) => !askedQuestions.includes(idx));
+            if(!availableQs.length) { showCustomAlert('success', 'اكتملت الأسئلة 🔄', 'تم عرض جميع الأسئلة. سيتم إعادتها.'); askedQuestions = []; availableQs = currentL.qs; }
+            const randIndexInAvailable = Math.floor(Math.random()*availableQs.length); const qToAsk = availableQs[randIndexInAvailable];
+            askedQuestions.push(currentL.qs.indexOf(qToAsk)); showQuiz(qToAsk);
+        }
+    }
+
+    function showQuiz(q) {
+        const container = document.getElementById('quiz-container'); container.style.display = "block";
+        document.getElementById('quiz-q-text').innerText = q.q;
+        document.getElementById('quiz-q-img-box').innerHTML = q.img ? `<img src="${URL.createObjectURL(q.img)}" style="max-width:100%; border-radius:15px; border:2px solid var(--sage); margin-bottom:10px;">` : "";
+        const optsDiv = document.getElementById('quiz-options'); const evalBox = document.getElementById('eval-box');
+        optsDiv.innerHTML = ""; evalBox.style.display = q.type === 'mcq' ? "none" : "flex";
+        
+        if(q.type === 'mcq') {
+            const all = [q.a, ...q.opts].filter(x => x).sort(() => Math.random() - 0.5);
+            all.forEach(opt => {
+                const btn = document.createElement('button'); btn.className = 'opt-btn'; btn.innerText = opt;
+                btn.onclick = () => { 
+                    clearInterval(timerInt); 
+                    if(opt === q.a) { 
+                        btn.style.background="#2ecc71"; btn.style.color="white"; 
+                        playSound('success'); showCustomAlert('success', 'إجابة صحيحة! 🎉', 'أحسنت، إجابة رائعة!'); 
+                    } else { 
+                        btn.style.background="var(--red)"; btn.style.color="white"; 
+                        playSound('error'); showCustomAlert('error', 'إجابة خاطئة ❌', 'الإجابة الصحيحة هي: ' + q.a); 
+                    } 
+                }; 
+                optsDiv.appendChild(btn);
+            });
+        }
+        let t = 15; document.getElementById('quiz-timer').innerText = "⏱️ " + t; clearInterval(timerInt);
+        timerInt = setInterval(() => { t--; document.getElementById('quiz-timer').innerText = "⏱️ " + t; if(t <= 0) { clearInterval(timerInt); playSound('timeout'); showCustomAlert('error', 'انتهى الوقت ⏳', 'حاول أن تكون أسرع المرة القادمة!'); } }, 1000);
+    }
+    
+    function evalAnswer(res) { 
+        clearInterval(timerInt); 
+        if(res) { playSound('success'); showCustomAlert('success', 'إجابة صحيحة! ✅', 'تقييم المعلم: إجابة صحيحة'); } 
+        else { playSound('error'); showCustomAlert('error', 'إجابة خاطئة ❌', 'تقييم المعلم: إجابة خاطئة'); } 
+    }
+
+    // --- العرض السينمائي (مع PDF Viewer) ---
+    function linkify(text) { if(!text) return 'لا يوجد نص مكتوب'; return text.replace(/(https?:\/\/[^\s]+)/g, function(url) { return `<a href="${url}" target="_blank" style="color:var(--blue); text-decoration:underline;">اضغط هنا لفتح الرابط 🔗</a>`; }); }
+    
+    function showModal(type) {
+        if(!currentL) return showCustomAlert('warning', 'تنبيه', "اختر درساً من القائمة العلوية أولاً");
+        const body = document.getElementById('modalBody'); const url = f => f ? URL.createObjectURL(f) : null; body.innerHTML = "";
+        let title = "", text = "", file = null;
+        if(type === 'intro') { title = "💡 التمهيد"; text = currentL.introT; file = currentL.introF; } else if(type === 'goals') { title = "🎯 أهداف الدرس"; text = currentL.goals; } else if(type === 'indv') { title = "👤 النشاط الفردي"; text = currentL.indvT; file = currentL.indvI; } else if(type === 'grp') { title = "👥 النشاط الجماعي"; text = currentL.grpT; file = currentL.grpI; } else if(type === 'exam') { title = "📝 الاختبارات النهائية"; text = currentL.examT; file = currentL.examF; } else if(type === 'media') { title = "📽️ العرض الأساسي"; file = currentL.mD; }
+        
+        let html = `<div class="goal-box"><div class="goal-title">${title}</div>`;
+        if(text || type !== 'media') html += `<div class="goal-text">${linkify(text)}</div>`;
+        
+        if(file) {
+            const fUrl = url(file);
+            const fType = file.type || '';
+            const fName = (file.name || '').toLowerCase();
+
+            if(fType.includes('image')) {
+                html += `<img src="${fUrl}" class="activity-img" onclick="this.style.transform = this.style.transform === 'scale(1.5)' ? 'scale(1)' : 'scale(1.5)'; this.style.transition = 'transform 0.3s'; this.style.position = 'relative'; this.style.zIndex = '5000';">`;
+            }
+            else if(fType.includes('video')) {
+                html += `<video controls style="width:100%; border-radius:15px; margin-top:15px;"><source src="${fUrl}"></video>`;
+            }
+            else if(fType === 'application/pdf' || fName.endsWith('.pdf')) {
+                html += `<iframe src="${fUrl}#toolbar=0" style="width:100%; height:60vh; border:none; border-radius:15px; margin-top:15px; box-shadow:0 4px 10px rgba(0,0,0,0.1);"></iframe>`;
+            }
+            else {
+                html += `<a href="${fUrl}" download="${file.name}" style="display:block; background:var(--primary); color:white; padding:20px; text-decoration:none; border-radius:15px; margin-top:20px; text-align:center; font-weight:bold; font-size:22px;">تحميل / عرض الملف المرفق 📂</a>
+                <p style="font-size:12px; color:#666; text-align:center; margin-top:5px;">(ملاحظة: ملفات الأوفيس تتطلب التحميل لعرضها بأمان من قاعدة البيانات المحلية)</p>`;
+            }
+        }
+        html += `</div>`; body.innerHTML = html; document.getElementById('mainModal').style.display = "flex";
+    }
+    function closeModal() { document.getElementById('mainModal').style.display = "none"; }
+
+    // --- الفرز والبحث للمراسلات ---
+    function renderStudentsTable() {
+        const tbody = document.getElementById('std-table-body'); const filterCls = document.getElementById('archive-class-filter').value; let html = '';
+        students.forEach((s, i) => {
+            if(filterCls === "" || s.cls === filterCls) {
+                html += `<tr><td style="border-bottom:1px solid #eee; padding:10px;">${s.name}</td><td style="border-bottom:1px solid #eee; padding:10px; text-align:center;">${s.cls}</td><td style="border-bottom:1px solid #eee; padding:10px; text-align:left;"><button onclick="editStd(${i})" style="width:auto; padding:4px 8px; font-size:12px; background:var(--blue);">✏️</button> <button onclick="delStd(${i})" style="width:auto; padding:4px 8px; font-size:12px; background:var(--red);">🗑️</button></td></tr>`;
+            }
+        });
+        if(html === '') { html = `<tr><td colspan="3" style="text-align:center; padding:15px; color:#888; font-weight:bold;">لا يوجد طلاب لعرضهم في هذا القسم.</td></tr>`; } tbody.innerHTML = html;
+    }
+
+    function filterMsgStudents() {
+        const cls = document.getElementById('msg-class-sel').value;
+        let filtered = students; if(cls) filtered = students.filter(s => s.cls === cls);
+        document.getElementById('msg-std-sel').innerHTML = '<option value="">اختر طالب...</option>' + filtered.map(s=>`<option value="${s.phone}">${s.name}</option>`).join('');
+        document.getElementById('msg-phone').value = ""; selectedName = "";
+    }
+    function syncMsg(sel) { document.getElementById('msg-phone').value = sel.value; selectedName = sel.options[sel.selectedIndex].text; }
+    
+    function useMsg(i) {
+        let txt = msgBank[i];
+        if(selectedName && selectedName !== "اختر طالب...") txt = txt.replace("(اسم الطالب)", selectedName);
+        txt += getTeacherSignature(); document.getElementById('msg-body').value = txt;
+    }
+
+    function sendWA() { 
+        const phone = document.getElementById('msg-phone').value; const text = document.getElementById('msg-body').value;
+        if(!phone || !text) return showCustomAlert('warning', 'تنبيه', "الرجاء تحديد الطالب واختيار رسالة");
+        sentMsgs.push({ id: Date.now(), name: selectedName || "غير محدد", text: text, date: new Date().toLocaleDateString('ar-OM') });
+        localStorage.setItem('h_msgs_v27', JSON.stringify(sentMsgs)); renderMsgArchive();
+        window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`); 
+    }
+
+    function renderMsgArchive() {
+        const list = document.getElementById('msg-archive-list'); const term = document.getElementById('msg-search').value.trim().toLowerCase();
+        const typeFilter = document.getElementById('msg-type-filter').value; list.innerHTML = ""; 
+
+        const filtered = sentMsgs.filter(m => {
+            const matchName = m.name.toLowerCase().includes(term); let mType = 'positive';
+            if (["تأخر", "نوم", "عدم إحضار", "انتباه", "تشتت"].some(kw => m.text.includes(kw))) { mType = 'alert'; }
+            const matchType = typeFilter === 'all' || typeFilter === mType; return matchName && matchType;
+        });
+
+        if(filtered.length === 0) { list.innerHTML = "<p style='font-size:13px; color:#888;'>لا توجد مراسلات في الأرشيف تطابق بحثك.</p>"; return; }
+        filtered.slice().reverse().forEach(m => {
+            let mType = 'positive'; if (["تأخر", "نوم", "عدم إحضار", "انتباه", "تشتت"].some(kw => m.text.includes(kw))) { mType = 'alert'; }
+            let badge = mType === 'alert' ? '<span style="background:#fdeaea; color:#e74c3c; padding:2px 8px; border-radius:10px; font-size:10px; margin-right:5px;">تنبيه سلوكي ⚠️</span>' : '<span style="background:#eafaf1; color:#2ecc71; padding:2px 8px; border-radius:10px; font-size:10px; margin-right:5px;">إيجابي 🌟</span>';
+            list.innerHTML += `<div class="archive-msg-item"><div class="archive-msg-header"><div><span>${m.name}</span> ${badge}</div> <span style="font-size:11px; color:#aaa;">${m.date}</span></div><div class="archive-msg-body">${m.text}</div><button onclick="deleteMsg(${m.id})" style="background:var(--red); padding:4px 10px; font-size:11px; width:auto; border-radius:5px; margin-top:8px; color:white; border:none; cursor:pointer;">حذف 🗑️</button></div>`;
+        });
+    }
+    function deleteMsg(id) { if(confirm("هل تريد حذف هذه الرسالة من الأرشيف؟")) { sentMsgs = sentMsgs.filter(m => m.id !== id); localStorage.setItem('h_msgs_v27', JSON.stringify(sentMsgs)); renderMsgArchive(); } }
+
+    async function refreshAll() {
+        const tbody = document.getElementById('std-table-body');
+        tbody.innerHTML = students.map((s,i) => `<tr><td style="border-bottom:1px solid #eee; padding:8px;">${s.name}</td><td style="border-bottom:1px solid #eee; padding:8px;">${s.cls}</td><td style="border-bottom:1px solid #eee; padding:8px;"><button onclick="editStd(${i})" style="width:auto; padding:4px 8px; font-size:12px; background:var(--blue);">✏️</button> <button onclick="delStd(${i})" style="width:auto; padding:4px 8px; font-size:12px; background:var(--red);">🗑️</button></td></tr>`).join('');
+        
+        db.transaction("lessons").objectStore("lessons").getAll().onsuccess = e => {
+            const list = document.getElementById('lesson-list'); const sel = document.getElementById('sel-lesson');
+            list.innerHTML = ""; sel.innerHTML = '<option value="">-- اختر الدرس --</option>';
+            e.target.result.forEach(l => {
+                list.innerHTML += `<div class="lesson-item"><span>${l.title}</span><div style="display:flex; gap:5px;"><button class="btn-edit" onclick="editLesson(${l.id})">تعديل ✏️</button><button class="btn-del-lesson" onclick="deleteLesson(${l.id})">حذف 🗑️</button></div></div>`;
+                sel.innerHTML += `<option value="${l.id}">${l.title}</option>`;
+            });
+            if(e.target.result.length === 0) list.innerHTML = "لا توجد دروس محفوظة حالياً.";
+        };
+
+        const clss = [...new Set(students.map(s=>s.cls))];
+        document.getElementById('sel-class').innerHTML = '<option value="">اختر الصف</option>' + clss.map(c=>`<option value="${c}">${c}</option>`).join('');
+        document.getElementById('msg-class-sel').innerHTML = '<option value="">جميع الفصول (فرز)</option>' + clss.map(c=>`<option value="${c}">${c}</option>`).join('');
+        
+        const archiveFilter = document.getElementById('archive-class-filter'); const oldArchiveVal = archiveFilter.value;
+        archiveFilter.innerHTML = '<option value="">جميع الفصول (فرز)</option>' + clss.map(c=>`<option value="${c}">${c}</option>`).join(''); archiveFilter.value = oldArchiveVal;
+
+        renderStudentsTable(); filterMsgStudents(); renderMsgArchive();
+    }
+    
+    function loadLesson(id) { 
+        if(id) { db.transaction("lessons").objectStore("lessons").get(parseInt(id)).onsuccess = e => { currentL = e.target.result; document.getElementById('quiz-container').style.display = "none"; askedQuestions = []; }; }
+    }
+
+    // --- النسخ الاحتياطي والاستعادة ---
+    const toBase64 = file => new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader(); reader.readAsDataURL(file);
+        reader.onload = () => resolve({ name: file.name, type: file.type, data: reader.result }); reader.onerror = error => reject(error);
+    });
+
+    function dataURLtoFile(base64Data, filename, mimeType) {
+        if (!base64Data) return null;
+        let arr = base64Data.split(','), bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+        while(n--){ u8arr[n] = bstr.charCodeAt(n); } return new File([u8arr], filename, {type: mimeType});
+    }
+
+    async function exportBackup() {
+        document.getElementById('loading-overlay').style.display = 'flex';
+        try {
+            const lessons = await new Promise(r => { db.transaction("lessons").objectStore("lessons").getAll().onsuccess = e => r(e.target.result); });
+            for (let l of lessons) {
+                if (l.mD) l.mD_b64 = await toBase64(l.mD); if (l.indvI) l.indvI_b64 = await toBase64(l.indvI);
+                if (l.grpI) l.grpI_b64 = await toBase64(l.grpI); if (l.introF) l.introF_b64 = await toBase64(l.introF);
+                if (l.examF) l.examF_b64 = await toBase64(l.examF);
+                delete l.mD; delete l.indvI; delete l.grpI; delete l.introF; delete l.examF;
+                if (l.qs) { for (let q of l.qs) { if (q.img) q.img_b64 = await toBase64(q.img); delete q.img; } }
+            }
+            const backupData = {
+                students: JSON.parse(localStorage.getItem('h_stds_v27') || '[]'), msgs: JSON.parse(localStorage.getItem('h_msgs_v27') || '[]'),
+                teacherName: localStorage.getItem('h_teacher_name') || '', teacherSubject: localStorage.getItem('h_teacher_subject') || '', lessons: lessons
+            };
+            const jsonStr = JSON.stringify(backupData); const blob = new Blob([jsonStr], {type: "application/json"});
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
+            a.download = "Waha_Backup_" + new Date().getTime() + ".json"; a.click(); URL.revokeObjectURL(url);
+            showCustomAlert('success', 'تم الحفظ 💾', "تم تنزيل النسخة الاحتياطية بنجاح! احفظ الملف في مكان آمن.");
+        } catch(e) { console.error(e); showCustomAlert('error', 'خطأ', 'حدث خطأ أثناء النسخ. قد تكون الملفات كبيرة جداً.'); }
+        document.getElementById('loading-overlay').style.display = 'none';
+    }
+
+    async function importBackup(event) {
+        const file = event.target.files[0]; if (!file) return;
+        document.getElementById('loading-overlay').style.display = 'flex'; const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.students) localStorage.setItem('h_stds_v27', JSON.stringify(data.students));
+                if (data.msgs) localStorage.setItem('h_msgs_v27', JSON.stringify(data.msgs));
+                if (data.teacherName) localStorage.setItem('h_teacher_name', data.teacherName);
+                if (data.teacherSubject) localStorage.setItem('h_teacher_subject', data.teacherSubject);
+
+                if (data.lessons && data.lessons.length > 0) {
+                    const tx = db.transaction("lessons", "readwrite"); const store = tx.objectStore("lessons");
+                    for (let l of data.lessons) {
+                        if (l.mD_b64) l.mD = dataURLtoFile(l.mD_b64.data, l.mD_b64.name, l.mD_b64.type);
+                        if (l.indvI_b64) l.indvI = dataURLtoFile(l.indvI_b64.data, l.indvI_b64.name, l.indvI_b64.type);
+                        if (l.grpI_b64) l.grpI = dataURLtoFile(l.grpI_b64.data, l.grpI_b64.name, l.grpI_b64.type);
+                        if (l.introF_b64) l.introF = dataURLtoFile(l.introF_b64.data, l.introF_b64.name, l.introF_b64.type);
+                        if (l.examF_b64) l.examF = dataURLtoFile(l.examF_b64.data, l.examF_b64.name, l.examF_b64.type);
+                        delete l.mD_b64; delete l.indvI_b64; delete l.grpI_b64; delete l.introF_b64; delete l.examF_b64;
+                        if (l.qs) { for (let q of l.qs) { if (q.img_b64) q.img = dataURLtoFile(q.img_b64.data, q.img_b64.name, q.img_b64.type); delete q.img_b64; } }
+                        store.put(l);
+                    }
+                    tx.oncomplete = () => { showCustomAlert('success', 'نجاح', 'تمت استعادة البيانات بنجاح! 🔄'); setTimeout(()=>location.reload(), 1500); };
+                } else { showCustomAlert('success', 'نجاح', 'تمت استعادة البيانات بنجاح! 🔄'); setTimeout(()=>location.reload(), 1500); }
+            } catch (err) { console.error(err); showCustomAlert('error', 'خطأ', 'ملف النسخة الاحتياطية غير صالح أو تالف.'); document.getElementById('loading-overlay').style.display = 'none'; }
+        };
+        reader.readAsText(file);
+    }
+</script>
+</body>
+</html>
